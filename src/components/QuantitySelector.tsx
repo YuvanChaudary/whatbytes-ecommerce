@@ -33,7 +33,7 @@ export default function QuantitySelector({
         onClick={onDecrease}
         disabled={quantity <= min}
         aria-label="Decrease quantity"
-        className={`${buttonSize} flex cursor-pointer items-center justify-center rounded-l-lg text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40`}
+        className={`${buttonSize} flex cursor-pointer items-center justify-center rounded-l-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8] disabled:cursor-not-allowed disabled:opacity-40`}
       >
         <Minus className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -48,7 +48,7 @@ export default function QuantitySelector({
         onClick={onIncrease}
         disabled={quantity >= max}
         aria-label="Increase quantity"
-        className={`${buttonSize} flex cursor-pointer items-center justify-center rounded-r-lg text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40`}
+        className={`${buttonSize} flex cursor-pointer items-center justify-center rounded-r-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8] disabled:cursor-not-allowed disabled:opacity-40`}
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
       </button>

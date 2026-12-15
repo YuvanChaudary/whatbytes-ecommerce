@@ -31,11 +31,7 @@ export const products: Product[] = [
     description:
       "Lightweight breathable mesh running shoes engineered with responsive foam cushioning for daily road training and all-day comfort.",
     image: "/images/products/running-shoes.svg",
-    images: [
-      "/images/products/running-shoes.svg",
-      "/images/products/backpack.svg",
-      "/images/products/t-shirt.svg",
-    ],
+    images: ["/images/products/running-shoes.svg"],
     rating: 4.6,
     reviewCount: 128,
     specs: [
@@ -70,11 +66,7 @@ export const products: Product[] = [
     description:
       "Over-ear Bluetooth headphones featuring active noise cancellation, 40-hour battery life, and crisp balanced studio acoustics.",
     image: "/images/products/wireless-headphones.svg",
-    images: [
-      "/images/products/wireless-headphones.svg",
-      "/images/products/smartwatch.svg",
-      "/images/products/smartphone.svg",
-    ],
+    images: ["/images/products/wireless-headphones.svg"],
     rating: 4.8,
     reviewCount: 214,
     specs: [
@@ -109,11 +101,7 @@ export const products: Product[] = [
     description:
       "Structured everyday commuter backpack with a padded 16-inch laptop sleeve, water-resistant exterior, and hidden quick-access pocket.",
     image: "/images/products/backpack.svg",
-    images: [
-      "/images/products/backpack.svg",
-      "/images/products/running-shoes.svg",
-      "/images/products/sunglasses.svg",
-    ],
+    images: ["/images/products/backpack.svg"],
     rating: 4.5,
     reviewCount: 96,
     specs: [
@@ -141,11 +129,7 @@ export const products: Product[] = [
     description:
       "Always-on OLED fitness and notification smartwatch with heart-rate tracking, GPS workout telemetry, and 50m water resistance.",
     image: "/images/products/smartwatch.svg",
-    images: [
-      "/images/products/smartwatch.svg",
-      "/images/products/wireless-headphones.svg",
-      "/images/products/smartphone.svg",
-    ],
+    images: ["/images/products/smartwatch.svg"],
     rating: 4.7,
     reviewCount: 183,
     specs: [
@@ -173,11 +157,7 @@ export const products: Product[] = [
     description:
       "Classic polarized acetate sunglasses offering 100% UVA/UVB protection with anti-reflective lenses and lightweight all-day fit.",
     image: "/images/products/sunglasses.svg",
-    images: [
-      "/images/products/sunglasses.svg",
-      "/images/products/backpack.svg",
-      "/images/products/t-shirt.svg",
-    ],
+    images: ["/images/products/sunglasses.svg"],
     rating: 4.4,
     reviewCount: 74,
     specs: [
@@ -205,11 +185,7 @@ export const products: Product[] = [
     description:
       "Compact 24.2MP APS-C mirrorless camera with fast hybrid autofocus, 4K video capture, and crisp low-light performance.",
     image: "/images/products/digital-camera.svg",
-    images: [
-      "/images/products/digital-camera.svg",
-      "/images/products/smartphone.svg",
-      "/images/products/wireless-headphones.svg",
-    ],
+    images: ["/images/products/digital-camera.svg"],
     rating: 4.8,
     reviewCount: 112,
     specs: [
@@ -237,11 +213,7 @@ export const products: Product[] = [
     description:
       "Soft heavyweight combed organic cotton crewneck t-shirt with a tailored modern drape and pre-shrunk finish.",
     image: "/images/products/t-shirt.svg",
-    images: [
-      "/images/products/t-shirt.svg",
-      "/images/products/running-shoes.svg",
-      "/images/products/backpack.svg",
-    ],
+    images: ["/images/products/t-shirt.svg"],
     rating: 4.3,
     reviewCount: 165,
     specs: [
@@ -269,11 +241,7 @@ export const products: Product[] = [
     description:
       "Edge-to-edge Super Retina display smartphone powered by an ultra-efficient flagship chip, dual 48MP camera system, and all-day battery.",
     image: "/images/products/smartphone.svg",
-    images: [
-      "/images/products/smartphone.svg",
-      "/images/products/smartwatch.svg",
-      "/images/products/wireless-headphones.svg",
-    ],
+    images: ["/images/products/smartphone.svg"],
     rating: 4.1,
     reviewCount: 342,
     featured: true,
@@ -309,11 +277,7 @@ export const products: Product[] = [
     description:
       "Warm architectural LED table lamp with stepless touch dimming, glare-free matte shade, and weighted brushed metal base.",
     image: "/images/products/desk-lamp.svg",
-    images: [
-      "/images/products/desk-lamp.svg",
-      "/images/products/air-purifier.svg",
-      "/images/products/espresso-maker.svg",
-    ],
+    images: ["/images/products/desk-lamp.svg"],
     rating: 4.6,
     reviewCount: 89,
     specs: [
@@ -341,11 +305,7 @@ export const products: Product[] = [
     description:
       "Whisper-quiet HEPA H13 air purifier that captures 99.97% of fine allergens and dust with real-time air quality sensing.",
     image: "/images/products/air-purifier.svg",
-    images: [
-      "/images/products/air-purifier.svg",
-      "/images/products/desk-lamp.svg",
-      "/images/products/espresso-maker.svg",
-    ],
+    images: ["/images/products/air-purifier.svg"],
     rating: 4.7,
     reviewCount: 141,
     specs: [
@@ -373,11 +333,7 @@ export const products: Product[] = [
     description:
       "Compact 15-bar stainless steel espresso machine with PID temperature control and commercial-style microfoam steam wand.",
     image: "/images/products/espresso-maker.svg",
-    images: [
-      "/images/products/espresso-maker.svg",
-      "/images/products/desk-lamp.svg",
-      "/images/products/air-purifier.svg",
-    ],
+    images: ["/images/products/espresso-maker.svg"],
     rating: 4.9,
     reviewCount: 207,
     specs: [
