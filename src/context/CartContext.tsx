@@ -1,7 +1,18 @@
 "use client";
 
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
+import { getProductById } from "@/data/products";
 import { CartItem, Product } from "@/types/product";
+
+const CART_STORAGE_KEY = "whatbytes-ecommerce-cart-v1";
+const CART_CHANGE_EVENT = "whatbytes-cart-updated";
 
 interface CartContextValue {
   items: CartItem[];
@@ -16,43 +27,151 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
+function subscribeToCart(callback: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === CART_STORAGE_KEY) {
+      callback();
+    }
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(CART_CHANGE_EVENT, callback);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(CART_CHANGE_EVENT, callback);
+  };
+}
+
+function getCartSnapshot(): string {
+  if (typeof window === "undefined") {
+    return "[]";
+  }
+  try {
+    return window.localStorage.getItem(CART_STORAGE_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function getCartServerSnapshot(): string {
+  return "[]";
+}
+
+function subscribeHydration(): () => void {
+  return () => {};
+}
+
+function parseStoredCart(rawJson: string): CartItem[] {
+  try {
+    const parsed: unknown = JSON.parse(rawJson);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    const hydrated: CartItem[] = [];
+    for (const entry of parsed) {
+      if (
+        typeof entry === "object" &&
+        entry !== null &&
+        "product" in entry &&
+        "quantity" in entry
+      ) {
+        const record = entry as { product?: { id?: unknown }; quantity?: unknown };
+        const productId =
+          typeof record.product?.id === "string" ? record.product.id : "";
+        const catalogProduct = getProductById(productId);
+        const rawQty = Number(record.quantity);
+
+        if (catalogProduct && Number.isFinite(rawQty) && rawQty > 0) {
+          hydrated.push({
+            product: catalogProduct,
+            quantity: Math.min(99, Math.floor(rawQty)),
+          });
+        }
+      }
+    }
+    return hydrated;
+  } catch {
+    return [];
+  }
+}
+
+function writeCartToStorage(nextItems: CartItem[]): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    const serialized = nextItems.map((entry) => ({
+      product: { id: entry.product.id },
+      quantity: entry.quantity,
+    }));
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(serialized));
+    window.dispatchEvent(new Event(CART_CHANGE_EVENT));
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const rawCartJson = useSyncExternalStore(
+    subscribeToCart,
+    getCartSnapshot,
+    getCartServerSnapshot
+  );
+
+  const isHydrated = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false
+  );
+
+  const items = useMemo(() => parseStoredCart(rawCartJson), [rawCartJson]);
 
   const addItem = useCallback((product: Product, quantity = 1) => {
-    const safeQuantity = Math.max(1, quantity);
-    setItems((prev) => {
-      const existing = prev.find((entry) => entry.product.id === product.id);
-      if (existing) {
-        return prev.map((entry) =>
+    const safeQuantity = Math.max(1, Math.floor(quantity));
+    const current = parseStoredCart(getCartSnapshot());
+    const existing = current.find((entry) => entry.product.id === product.id);
+
+    const next = existing
+      ? current.map((entry) =>
           entry.product.id === product.id
             ? { ...entry, quantity: Math.min(99, entry.quantity + safeQuantity) }
             : entry
-        );
-      }
-      return [...prev, { product, quantity: Math.min(99, safeQuantity) }];
-    });
+        )
+      : [...current, { product, quantity: Math.min(99, safeQuantity) }];
+
+    writeCartToStorage(next);
   }, []);
 
   const removeItem = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((entry) => entry.product.id !== productId));
+    const current = parseStoredCart(getCartSnapshot());
+    const next = current.filter((entry) => entry.product.id !== productId);
+    writeCartToStorage(next);
   }, []);
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
+    const current = parseStoredCart(getCartSnapshot());
     if (quantity <= 0) {
-      setItems((prev) => prev.filter((entry) => entry.product.id !== productId));
+      writeCartToStorage(
+        current.filter((entry) => entry.product.id !== productId)
+      );
       return;
     }
-    const clamped = Math.min(99, quantity);
-    setItems((prev) =>
-      prev.map((entry) =>
-        entry.product.id === productId ? { ...entry, quantity: clamped } : entry
-      )
+
+    const clamped = Math.min(99, Math.floor(quantity));
+    const next = current.map((entry) =>
+      entry.product.id === productId ? { ...entry, quantity: clamped } : entry
     );
+    writeCartToStorage(next);
   }, []);
 
   const clearCart = useCallback(() => {
-    setItems([]);
+    writeCartToStorage([]);
   }, []);
 
   const totalItems = useMemo(
@@ -74,13 +193,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       totalItems,
       subtotal,
-      isHydrated: true,
+      isHydrated,
       addItem,
       removeItem,
       updateQuantity,
       clearCart,
     }),
-    [items, totalItems, subtotal, addItem, removeItem, updateQuantity, clearCart]
+    [
+      items,
+      totalItems,
+      subtotal,
+      isHydrated,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clearCart,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
