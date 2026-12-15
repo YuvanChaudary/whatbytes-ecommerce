@@ -1,0 +1,127 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+
+export default function CartPage() {
+  const { items, totalItems, subtotal, isHydrated } = useCart();
+
+  if (!isHydrated) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="h-64 animate-pulse rounded-xl bg-white lg:col-span-2" />
+          <div className="h-64 animate-pulse rounded-xl bg-white" />
+        </div>
+      </main>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-[#0758a8]">
+          <ShoppingBag className="h-8 w-8" aria-hidden="true" />
+        </div>
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Your cart is empty
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-slate-600 sm:text-base">
+          Looks like you haven&apos;t added any products yet. Explore our catalog to find electronics, apparel, and home essentials.
+        </p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0758a8] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064a8e]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Continue Shopping
+        </Link>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Shopping Cart
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {totalItems} {totalItems === 1 ? "item" : "items"} in your cart
+          </p>
+        </div>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0758a8] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Continue Shopping
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+        <section className="space-y-4 lg:col-span-2" aria-label="Cart items">
+          {items.map(({ product, quantity }) => (
+            <article
+              key={product.id}
+              className="flex flex-col gap-4 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5"
+            >
+              <Link
+                href={`/product/${product.id}`}
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-[#fafcff] p-2"
+              >
+                <Image
+                  src={product.image}
+                  alt={product.title}
+                  width={96}
+                  height={96}
+                  className="h-full w-full object-contain"
+                />
+              </Link>
+
+              <div className="flex flex-1 flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <Link
+                    href={`/product/${product.id}`}
+                    className="text-base font-bold text-slate-900 transition-colors hover:text-[#0758a8]"
+                  >
+                    {product.title}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {product.category} · {product.brand}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-slate-700">
+                    ${product.price.toFixed(2)} each
+                  </p>
+                </div>
+
+                <div className="text-left sm:text-right">
+                  <p className="text-xs text-slate-500">Qty: {quantity}</p>
+                  <p className="text-lg font-bold text-slate-900">
+                    ${(product.price * quantity).toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <aside className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">Order Summary</h2>
+          <div className="mt-4 space-y-2 text-sm text-slate-600">
+            <div className="flex justify-between">
+              <span>Subtotal ({totalItems} items)</span>
+              <span className="font-semibold text-slate-900">
+                ${subtotal.toFixed(2)}
+              </span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}
