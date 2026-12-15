@@ -29,7 +29,7 @@ export default function Sidebar({
   const hasActiveFilters =
     selectedCategory !== "All" ||
     selectedBrand !== "All" ||
-    maxPrice < MAX_PRICE_SLIDER;
+    maxPrice !== MAX_PRICE_SLIDER;
 
   return (
     <aside className="w-full shrink-0 lg:w-64" aria-label="Product filters">
@@ -93,11 +93,11 @@ export default function Sidebar({
                       value={category}
                       checked={isSelected}
                       onChange={() => onCategoryChange(category)}
-                      className="sr-only"
+                      className="peer sr-only"
                     />
                     <span
                       aria-hidden="true"
-                      className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors ${
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[#0758a8] ${
                         isSelected
                           ? "border-white bg-white/20"
                           : "border-white/55 bg-transparent"
@@ -163,11 +163,11 @@ export default function Sidebar({
                     value={brand}
                     checked={isSelected}
                     onChange={() => onBrandChange(brand)}
-                    className="sr-only"
+                    className="peer sr-only"
                   />
                   <span
                     aria-hidden="true"
-                    className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors ${
+                    className={`flex h-4 w-4 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#0758a8] peer-focus-visible:ring-offset-1 ${
                       isSelected
                         ? "border-[#0758a8] bg-white"
                         : "border-slate-300 bg-white"
