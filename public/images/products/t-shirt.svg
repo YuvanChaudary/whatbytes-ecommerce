@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" fill="none">
+  <defs>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7fa8cf"/>
+      <stop offset="100%" stop-color="#537fa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="320" fill="#fafcff"/>
+  <ellipse cx="200" cy="272" rx="95" ry="12" fill="#0f172a" opacity="0.1"/>
+  <path d="M148 56c16 14 88 14 104 0l58 34-26 52-34-16v136H150V126l-34 16-26-52 58-34z" fill="url(#shirt)"/>
+  <path d="M162 56c12 22 64 22 76 0" stroke="#466c91" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 250h100" stroke="#466c91" stroke-width="2" opacity="0.4"/>
+</svg>
