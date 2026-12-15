@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
@@ -9,11 +9,9 @@ export default function SearchBar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
-  const [query, setQuery] = useState(urlQuery);
+  const [draft, setDraft] = useState<string | null>(null);
 
-  useEffect(() => {
-    setQuery(urlQuery);
-  }, [urlQuery]);
+  const query = draft !== null ? draft : urlQuery;
 
   const updateSearchUrl = (nextValue: string) => {
     const params = new URLSearchParams(
@@ -38,7 +36,7 @@ export default function SearchBar() {
   };
 
   const handleChange = (value: string) => {
-    setQuery(value);
+    setDraft(value);
     if (pathname === "/") {
       updateSearchUrl(value);
     }
@@ -47,10 +45,11 @@ export default function SearchBar() {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     updateSearchUrl(query);
+    setDraft(null);
   };
 
   const handleClear = () => {
-    setQuery("");
+    setDraft(null);
     updateSearchUrl("");
   };
 
@@ -69,6 +68,7 @@ export default function SearchBar() {
         type="search"
         value={query}
         onChange={(e) => handleChange(e.target.value)}
+        onBlur={() => setDraft(null)}
         placeholder="Search for products..."
         aria-label="Search for products"
         className="w-full rounded-lg border border-white/45 bg-white/10 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-white/75 outline-none transition-colors focus:border-white focus:bg-white/15 [&::-webkit-search-cancel-button]:hidden"
