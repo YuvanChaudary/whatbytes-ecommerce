@@ -1,3 +1,4 @@
+import { BRANDS, CATEGORIES, MAX_PRICE_SLIDER } from "@/data/products";
 import { Product } from "@/types/product";
 
 export interface FilterCriteria {
@@ -6,6 +7,53 @@ export interface FilterCriteria {
   minPrice: number;
   maxPrice: number;
   searchQuery: string;
+}
+
+export function normalizeCategoryParam(raw: string | null): string {
+  if (!raw) return "All";
+  const match = CATEGORIES.find(
+    (category) => category.toLowerCase() === raw.trim().toLowerCase()
+  );
+  return match ?? "All";
+}
+
+export function normalizeBrandParam(raw: string | null): string {
+  if (!raw) return "All";
+  const match = BRANDS.find(
+    (brand) => brand.toLowerCase() === raw.trim().toLowerCase()
+  );
+  return match ?? "All";
+}
+
+export function parsePriceParam(raw: string | null): {
+  minPrice: number;
+  maxPrice: number;
+} {
+  if (!raw) {
+    return { minPrice: 0, maxPrice: MAX_PRICE_SLIDER };
+  }
+
+  const trimmed = raw.trim();
+  if (trimmed.includes("-")) {
+    const [minStr, maxStr] = trimmed.split("-");
+    const parsedMin = Number(minStr);
+    const parsedMax = Number(maxStr);
+    if (!Number.isNaN(parsedMin) && !Number.isNaN(parsedMax)) {
+      const safeMin = Math.max(0, parsedMin);
+      const safeMax = Math.max(safeMin, Math.min(5000, parsedMax));
+      return { minPrice: safeMin, maxPrice: safeMax };
+    }
+  } else {
+    const parsedMax = Number(trimmed);
+    if (!Number.isNaN(parsedMax)) {
+      return {
+        minPrice: 0,
+        maxPrice: Math.max(0, Math.min(5000, parsedMax)),
+      };
+    }
+  }
+
+  return { minPrice: 0, maxPrice: MAX_PRICE_SLIDER };
 }
 
 export function filterByCategoryAndBrand(

@@ -1,10 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { X } from "lucide-react";
 import { MAX_PRICE_SLIDER } from "@/data/products";
 import { Product } from "@/types/product";
-import { filterProducts } from "@/utils/filters";
+import {
+  filterProducts,
+  normalizeBrandParam,
+  normalizeCategoryParam,
+  parsePriceParam,
+} from "@/utils/filters";
 import ProductGrid from "./ProductGrid";
 import Sidebar from "./Sidebar";
 
@@ -15,40 +21,65 @@ interface StorefrontProps {
 export default function Storefront({ initialProducts }: StorefrontProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const selectedCategory = normalizeCategoryParam(searchParams.get("category"));
+  const selectedBrand = normalizeBrandParam(searchParams.get("brand"));
+  const { minPrice, maxPrice } = parsePriceParam(searchParams.get("price"));
   const searchQuery = searchParams.get("q") ?? "";
 
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [selectedBrand, setSelectedBrand] = useState<string>("All");
-  const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_SLIDER);
+  const updateUrlParams = (updates: {
+    category?: string;
+    brand?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    q?: string;
+  }) => {
+    const nextCategory = updates.category ?? selectedCategory;
+    const nextBrand = updates.brand ?? selectedBrand;
+    const nextMinPrice = updates.minPrice ?? minPrice;
+    const nextMaxPrice = updates.maxPrice ?? maxPrice;
+    const nextQuery = updates.q !== undefined ? updates.q : searchQuery;
+
+    const params = new URLSearchParams();
+
+    if (nextCategory !== "All") {
+      params.set("category", nextCategory.toLowerCase());
+    }
+    if (nextBrand !== "All") {
+      params.set("brand", nextBrand.toLowerCase());
+    }
+    if (nextMinPrice > 0 || nextMaxPrice !== MAX_PRICE_SLIDER) {
+      params.set("price", `${nextMinPrice}-${nextMaxPrice}`);
+    }
+    if (nextQuery.trim()) {
+      params.set("q", nextQuery.trim());
+    }
+
+    const qs = params.toString();
+    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+  };
 
   const filteredProducts = useMemo(
     () =>
       filterProducts(initialProducts, {
         category: selectedCategory,
         brand: selectedBrand,
-        minPrice: 0,
+        minPrice,
         maxPrice,
         searchQuery,
       }),
-    [initialProducts, selectedCategory, selectedBrand, maxPrice, searchQuery]
+    [initialProducts, selectedCategory, selectedBrand, minPrice, maxPrice, searchQuery]
   );
 
   const isDefaultView =
     selectedCategory === "All" &&
     selectedBrand === "All" &&
+    minPrice === 0 &&
     maxPrice === MAX_PRICE_SLIDER &&
     !searchQuery.trim();
 
   const handleResetFilters = () => {
-    setSelectedCategory("All");
-    setSelectedBrand("All");
-    setMaxPrice(MAX_PRICE_SLIDER);
-    if (searchQuery) {
-      const nextParams = new URLSearchParams(searchParams.toString());
-      nextParams.delete("q");
-      const qs = nextParams.toString();
-      router.replace(qs ? `/?${qs}` : "/", { scroll: false });
-    }
+    router.replace("/", { scroll: false });
   };
 
   return (
@@ -57,9 +88,11 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
         maxPrice={maxPrice}
-        onCategoryChange={setSelectedCategory}
-        onBrandChange={setSelectedBrand}
-        onMaxPriceChange={setMaxPrice}
+        onCategoryChange={(category) => updateUrlParams({ category })}
+        onBrandChange={(brand) => updateUrlParams({ brand })}
+        onMaxPriceChange={(nextMax) =>
+          updateUrlParams({ minPrice: 0, maxPrice: nextMax })
+        }
         onResetFilters={handleResetFilters}
       />
 
@@ -72,13 +105,51 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
             >
               Product Listing
             </h1>
-            {searchQuery.trim() && (
-              <p className="mt-1 text-sm text-slate-600">
-                Search results for{" "}
-                <span className="font-semibold text-slate-900">
-                  &ldquo;{searchQuery.trim()}&rdquo;
-                </span>
-              </p>
+            {!isDefaultView && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {selectedCategory !== "All" && (
+                  <button
+                    type="button"
+                    onClick={() => updateUrlParams({ category: "All" })}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0758a8] transition-colors hover:bg-blue-100"
+                  >
+                    Category: {selectedCategory}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+                {selectedBrand !== "All" && (
+                  <button
+                    type="button"
+                    onClick={() => updateUrlParams({ brand: "All" })}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0758a8] transition-colors hover:bg-blue-100"
+                  >
+                    Brand: {selectedBrand}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+                {(minPrice > 0 || maxPrice !== MAX_PRICE_SLIDER) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateUrlParams({ minPrice: 0, maxPrice: MAX_PRICE_SLIDER })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0758a8] transition-colors hover:bg-blue-100"
+                  >
+                    Price: ${minPrice} – ${maxPrice}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+                {searchQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => updateUrlParams({ q: "" })}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0758a8] transition-colors hover:bg-blue-100"
+                  >
+                    Search: &ldquo;{searchQuery.trim()}&rdquo;
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
           <p className="text-sm text-slate-500">
