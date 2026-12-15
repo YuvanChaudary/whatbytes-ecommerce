@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 
@@ -34,6 +34,17 @@ function InstagramIcon() {
 
 export default function Footer() {
   const [activeTopic, setActiveTopic] = useState<InfoTopic>(null);
+
+  useEffect(() => {
+    if (!activeTopic) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveTopic(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [activeTopic]);
 
   return (
     <footer className="mt-auto w-full bg-[#002b5c] text-white">

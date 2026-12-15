@@ -24,6 +24,7 @@ export default function Sidebar({
   onResetFilters,
 }: SidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [priceDraft, setPriceDraft] = useState<string | null>(null);
   const sliderPercent = Math.min(100, Math.max(0, (maxPrice / MAX_PRICE_SLIDER) * 100));
   const hasActiveFilters =
     selectedCategory !== "All" ||
@@ -197,13 +198,17 @@ export default function Sidebar({
               min={0}
               max={5000}
               step={10}
-              value={maxPrice}
+              value={priceDraft !== null ? priceDraft : String(maxPrice)}
               onChange={(e) => {
-                const parsed = Number(e.target.value);
+                const raw = e.target.value;
+                setPriceDraft(raw);
+                if (raw.trim() === "") return;
+                const parsed = Number(raw);
                 if (!Number.isNaN(parsed)) {
                   onMaxPriceChange(Math.max(0, Math.min(5000, parsed)));
                 }
               }}
+              onBlur={() => setPriceDraft(null)}
               className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 outline-none transition-colors focus:border-[#0758a8] focus:bg-white"
             />
           </div>
