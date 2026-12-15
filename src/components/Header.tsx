@@ -3,11 +3,12 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { ShoppingCart, User } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import SearchBar from "./SearchBar";
 
 export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
-  const totalItems = 0;
+  const { totalItems } = useCart();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#0758a8] text-white shadow-sm">

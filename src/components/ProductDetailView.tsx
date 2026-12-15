@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, ShieldCheck, ShoppingCart, Star, Truck } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { Product } from "@/types/product";
 import QuantitySelector from "./QuantitySelector";
 
@@ -16,6 +17,7 @@ export default function ProductDetailView({
   product,
   relatedProducts,
 }: ProductDetailViewProps) {
+  const { addItem } = useCart();
   const galleryImages =
     product.images.length > 0 ? product.images : [product.image];
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -25,6 +27,7 @@ export default function ProductDetailView({
   const activeImage = galleryImages[selectedImageIndex] ?? product.image;
 
   const handleAddToCart = () => {
+    addItem(product, quantity);
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1400);
   };

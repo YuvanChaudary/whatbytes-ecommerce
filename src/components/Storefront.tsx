@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import { MAX_PRICE_SLIDER } from "@/data/products";
 import { Product } from "@/types/product";
 import {
@@ -21,6 +22,7 @@ interface StorefrontProps {
 export default function Storefront({ initialProducts }: StorefrontProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { addItem } = useCart();
 
   const selectedCategory = normalizeCategoryParam(searchParams.get("category"));
   const selectedBrand = normalizeBrandParam(searchParams.get("brand"));
@@ -160,6 +162,7 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
         <ProductGrid
           products={filteredProducts}
           allowFeaturedSpan={isDefaultView}
+          onAddToCart={(product) => addItem(product, 1)}
           onResetFilters={handleResetFilters}
         />
       </section>

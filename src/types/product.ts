@@ -23,3 +23,8 @@ export interface Product {
   specs: string[];
   reviews: ProductReview[];
 }
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}
