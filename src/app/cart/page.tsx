@@ -7,8 +7,8 @@ import { ArrowLeft, CheckCircle2, ShoppingBag, Trash2 } from "lucide-react";
 import QuantitySelector from "@/components/QuantitySelector";
 import { useCart } from "@/context/CartContext";
 
-const FREE_SHIPPING_THRESHOLD = 50;
-const FLAT_SHIPPING_FEE = 9.99;
+const FREE_SHIPPING_THRESHOLD_CENTS = 5000;
+const FLAT_SHIPPING_FEE_CENTS = 999;
 
 export default function CartPage() {
   const {
@@ -22,12 +22,15 @@ export default function CartPage() {
   } = useCart();
   const [orderPlaced, setOrderPlaced] = useState(false);
 
-  const shippingCost =
-    subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD
+  const subtotalCents = Math.round(subtotal * 100);
+  const shippingCents =
+    subtotalCents === 0 || subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS
       ? 0
-      : FLAT_SHIPPING_FEE;
-  const orderTotal = subtotal + shippingCost;
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+      : FLAT_SHIPPING_FEE_CENTS;
+  const orderTotal = (subtotalCents + shippingCents) / 100;
+  const shippingCost = shippingCents / 100;
+  const remainingForFreeShipping =
+    Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - subtotalCents) / 100;
 
   const handleCheckout = () => {
     clearCart();
@@ -108,7 +111,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={clearCart}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear Cart
@@ -116,7 +119,7 @@ export default function CartPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0758a8] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0758a8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Continue Shopping
@@ -140,6 +143,8 @@ export default function CartPage() {
                   alt={product.title}
                   width={96}
                   height={96}
+                  loading="eager"
+                  unoptimized={product.image.endsWith(".svg")}
                   className="h-full w-full object-contain"
                 />
               </Link>
@@ -170,7 +175,7 @@ export default function CartPage() {
 
                   <div className="min-w-20 text-right">
                     <p className="text-lg font-bold text-slate-900">
-                      ${(product.price * quantity).toFixed(2)}
+                      ${((Math.round(product.price * 100) * quantity) / 100).toFixed(2)}
                     </p>
                   </div>
 
@@ -178,7 +183,7 @@ export default function CartPage() {
                     type="button"
                     onClick={() => removeItem(product.id)}
                     aria-label={`Remove ${product.title} from cart`}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg p-2 text-xs font-semibold text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg p-2 text-xs font-semibold text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                     <span className="sm:sr-only">Remove</span>
@@ -195,7 +200,9 @@ export default function CartPage() {
 
           <div className="mt-4 space-y-3 text-sm text-slate-600">
             <div className="flex items-center justify-between">
-              <span>Subtotal ({totalItems} items)</span>
+              <span>
+                Subtotal ({totalItems} {totalItems === 1 ? "item" : "items"})
+              </span>
               <span className="font-semibold text-slate-900">
                 ${subtotal.toFixed(2)}
               </span>
@@ -229,7 +236,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={handleCheckout}
-            className="mt-6 w-full cursor-pointer rounded-lg bg-[#0758a8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064a8e]"
+            className="mt-6 w-full cursor-pointer rounded-lg bg-[#0758a8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064a8e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0758a8]"
           >
             Proceed to Checkout
           </button>

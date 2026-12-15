@@ -73,7 +73,7 @@ function parseStoredCart(rawJson: string): CartItem[] {
       return [];
     }
 
-    const hydrated: CartItem[] = [];
+    const merged = new Map<string, CartItem>();
     for (const entry of parsed) {
       if (
         typeof entry === "object" &&
@@ -88,14 +88,15 @@ function parseStoredCart(rawJson: string): CartItem[] {
         const rawQty = Number(record.quantity);
 
         if (catalogProduct && Number.isFinite(rawQty) && rawQty > 0) {
-          hydrated.push({
+          const prevQty = merged.get(catalogProduct.id)?.quantity ?? 0;
+          merged.set(catalogProduct.id, {
             product: catalogProduct,
-            quantity: Math.min(99, Math.floor(rawQty)),
+            quantity: Math.min(99, prevQty + Math.floor(rawQty)),
           });
         }
       }
     }
-    return hydrated;
+    return Array.from(merged.values());
   } catch {
     return [];
   }
@@ -179,14 +180,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items]
   );
 
-  const subtotal = useMemo(
-    () =>
-      items.reduce(
-        (sum, entry) => sum + entry.product.price * entry.quantity,
-        0
-      ),
-    [items]
-  );
+  const subtotal = useMemo(() => {
+    const subtotalCents = items.reduce(
+      (sum, entry) =>
+        sum + Math.round(entry.product.price * 100) * entry.quantity,
+      0
+    );
+    return subtotalCents / 100;
+  }, [items]);
 
   const value = useMemo<CartContextValue>(
     () => ({
