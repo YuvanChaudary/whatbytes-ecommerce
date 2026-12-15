@@ -34,18 +34,29 @@ export function parsePriceParam(raw: string | null): {
   }
 
   const trimmed = raw.trim();
+  if (!trimmed) {
+    return { minPrice: 0, maxPrice: MAX_PRICE_SLIDER };
+  }
+
   if (trimmed.includes("-")) {
-    const [minStr, maxStr] = trimmed.split("-");
+    const parts = trimmed.split("-");
+    if (parts.length !== 2) {
+      return { minPrice: 0, maxPrice: MAX_PRICE_SLIDER };
+    }
+    const [minStr, maxStr] = parts;
+    if (minStr.trim() === "" || maxStr.trim() === "") {
+      return { minPrice: 0, maxPrice: MAX_PRICE_SLIDER };
+    }
     const parsedMin = Number(minStr);
     const parsedMax = Number(maxStr);
-    if (!Number.isNaN(parsedMin) && !Number.isNaN(parsedMax)) {
+    if (Number.isFinite(parsedMin) && Number.isFinite(parsedMax)) {
       const safeMin = Math.max(0, parsedMin);
       const safeMax = Math.max(safeMin, Math.min(5000, parsedMax));
       return { minPrice: safeMin, maxPrice: safeMax };
     }
   } else {
     const parsedMax = Number(trimmed);
-    if (!Number.isNaN(parsedMax)) {
+    if (Number.isFinite(parsedMax)) {
       return {
         minPrice: 0,
         maxPrice: Math.max(0, Math.min(5000, parsedMax)),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -23,19 +23,23 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { addItem } = useCart();
+  const lastPricePushRef = useRef(0);
 
   const selectedCategory = normalizeCategoryParam(searchParams.get("category"));
   const selectedBrand = normalizeBrandParam(searchParams.get("brand"));
   const { minPrice, maxPrice } = parsePriceParam(searchParams.get("price"));
   const searchQuery = searchParams.get("q") ?? "";
 
-  const updateUrlParams = (updates: {
-    category?: string;
-    brand?: string;
-    minPrice?: number;
-    maxPrice?: number;
-    q?: string;
-  }) => {
+  const updateUrlParams = (
+    updates: {
+      category?: string;
+      brand?: string;
+      minPrice?: number;
+      maxPrice?: number;
+      q?: string;
+    },
+    historyMode: "push" | "replace" = "push"
+  ) => {
     const nextCategory = updates.category ?? selectedCategory;
     const nextBrand = updates.brand ?? selectedBrand;
     const nextMinPrice = updates.minPrice ?? minPrice;
@@ -58,7 +62,16 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
     }
 
     const qs = params.toString();
-    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+    const target = qs ? `/?${qs}` : "/";
+    const currentQs = searchParams.toString();
+    const current = currentQs ? `/?${currentQs}` : "/";
+    if (target === current) return;
+
+    if (historyMode === "push") {
+      router.push(target, { scroll: false });
+    } else {
+      router.replace(target, { scroll: false });
+    }
   };
 
   const filteredProducts = useMemo(
@@ -81,7 +94,20 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
     !searchQuery.trim();
 
   const handleResetFilters = () => {
-    router.replace("/", { scroll: false });
+    if (searchParams.toString() === "") return;
+    router.push("/", { scroll: false });
+  };
+
+  const handlePriceChange = (nextMax: number) => {
+    const now = Date.now();
+    const shouldPush = now - lastPricePushRef.current > 400;
+    if (shouldPush) {
+      lastPricePushRef.current = now;
+    }
+    updateUrlParams(
+      { minPrice: 0, maxPrice: nextMax },
+      shouldPush ? "push" : "replace"
+    );
   };
 
   return (
@@ -89,12 +115,11 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
       <Sidebar
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
+        minPrice={minPrice}
         maxPrice={maxPrice}
-        onCategoryChange={(category) => updateUrlParams({ category })}
-        onBrandChange={(brand) => updateUrlParams({ brand })}
-        onMaxPriceChange={(nextMax) =>
-          updateUrlParams({ minPrice: 0, maxPrice: nextMax })
-        }
+        onCategoryChange={(category) => updateUrlParams({ category }, "push")}
+        onBrandChange={(brand) => updateUrlParams({ brand }, "push")}
+        onMaxPriceChange={handlePriceChange}
         onResetFilters={handleResetFilters}
       />
 

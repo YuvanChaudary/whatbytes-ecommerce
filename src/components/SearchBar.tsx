@@ -13,7 +13,7 @@ export default function SearchBar() {
 
   const query = draft !== null ? draft : urlQuery;
 
-  const updateSearchUrl = (nextValue: string) => {
+  const updateSearchUrl = (nextValue: string, preferPush = false) => {
     const params = new URLSearchParams(
       pathname === "/" ? searchParams.toString() : ""
     );
@@ -27,9 +27,18 @@ export default function SearchBar() {
 
     const qs = params.toString();
     const target = qs ? `/?${qs}` : "/";
+    const current =
+      pathname === "/" && searchParams.toString()
+        ? `/?${searchParams.toString()}`
+        : pathname;
 
     if (pathname === "/") {
-      router.replace(target, { scroll: false });
+      if (target === current) return;
+      if (preferPush) {
+        router.push(target, { scroll: false });
+      } else {
+        router.replace(target, { scroll: false });
+      }
     } else {
       router.push(target);
     }
@@ -38,19 +47,21 @@ export default function SearchBar() {
   const handleChange = (value: string) => {
     setDraft(value);
     if (pathname === "/") {
-      updateSearchUrl(value);
+      const wasEmpty = !urlQuery.trim();
+      const willBeEmpty = !value.trim();
+      updateSearchUrl(value, wasEmpty !== willBeEmpty);
     }
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    updateSearchUrl(query);
+    updateSearchUrl(query, true);
     setDraft(null);
   };
 
   const handleClear = () => {
     setDraft(null);
-    updateSearchUrl("");
+    updateSearchUrl("", true);
   };
 
   return (

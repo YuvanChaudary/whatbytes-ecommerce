@@ -129,4 +129,16 @@ test("URL parameter normalization and parsing", () => {
     minPrice: 0,
     maxPrice: MAX_PRICE_SLIDER,
   });
+  assert.deepEqual(parsePriceParam("-"), {
+    minPrice: 0,
+    maxPrice: MAX_PRICE_SLIDER,
+  });
+  assert.deepEqual(parsePriceParam("100-"), {
+    minPrice: 0,
+    maxPrice: MAX_PRICE_SLIDER,
+  });
+  assert.deepEqual(parsePriceParam("-500"), {
+    minPrice: 0,
+    maxPrice: MAX_PRICE_SLIDER,
+  });
 });

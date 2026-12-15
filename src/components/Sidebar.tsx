@@ -7,6 +7,7 @@ import { BRANDS, CATEGORIES, MAX_PRICE_SLIDER } from "@/data/products";
 interface SidebarProps {
   selectedCategory: string;
   selectedBrand: string;
+  minPrice?: number;
   maxPrice: number;
   onCategoryChange: (category: string) => void;
   onBrandChange: (brand: string) => void;
@@ -17,6 +18,7 @@ interface SidebarProps {
 export default function Sidebar({
   selectedCategory,
   selectedBrand,
+  minPrice = 0,
   maxPrice,
   onCategoryChange,
   onBrandChange,
@@ -29,6 +31,7 @@ export default function Sidebar({
   const hasActiveFilters =
     selectedCategory !== "All" ||
     selectedBrand !== "All" ||
+    minPrice > 0 ||
     maxPrice !== MAX_PRICE_SLIDER;
 
   return (
