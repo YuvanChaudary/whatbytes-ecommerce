@@ -356,7 +356,7 @@ npm start
 ## 8. Screenshots and Live Demo
 
 - **GitHub Repository:** [https://github.com/YuvanChaudary/whatbytes-ecommerce](https://github.com/YuvanChaudary/whatbytes-ecommerce)
-- **Live Vercel Deployment:** *Pending Vercel authentication — import `YuvanChaudary/whatbytes-ecommerce` at [vercel.com/new](https://vercel.com/new) and replace this line with your live `*.vercel.app` URL.*
+- **Live Vercel Deployment:** [https://whatbytes-ecommerce-green.vercel.app/](https://whatbytes-ecommerce-green.vercel.app/)
 
 ### Home Page (`/`)
 ![Whatbytes Store Home Page](docs/screenshots/home-page.png)
@@ -386,4 +386,4 @@ npm start
 | Hydration-safe `localStorage` cart persistence | **Complete** |
 | Complete Shopping Cart page (`/cart`) with empty state | **Complete** |
 | Unit tests, TypeScript check, ESLint & `next build` | **Complete** |
-| Live Vercel deployment URL | **Pending Vercel login / import** |
+| Live Vercel deployment URL | **Complete** ([whatbytes-ecommerce-green.vercel.app](https://whatbytes-ecommerce-green.vercel.app/)) |
