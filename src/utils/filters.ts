@@ -22,3 +22,13 @@ export function filterByCategoryAndBrand(
     return matchesCategory && matchesBrand;
   });
 }
+
+export function filterByPriceRange(
+  items: Product[],
+  minPrice: number,
+  maxPrice: number
+): Product[] {
+  return items.filter(
+    (product) => product.price >= minPrice && product.price <= maxPrice
+  );
+}

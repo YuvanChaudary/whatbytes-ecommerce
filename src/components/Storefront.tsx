@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { MAX_PRICE_SLIDER } from "@/data/products";
 import { Product } from "@/types/product";
-import { filterByCategoryAndBrand } from "@/utils/filters";
+import { filterByCategoryAndBrand, filterByPriceRange } from "@/utils/filters";
 import ProductGrid from "./ProductGrid";
 import Sidebar from "./Sidebar";
 
@@ -16,13 +16,19 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
   const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_SLIDER);
 
-  const filteredProducts = useMemo(
-    () => filterByCategoryAndBrand(initialProducts, selectedCategory, selectedBrand),
-    [initialProducts, selectedCategory, selectedBrand]
-  );
+  const filteredProducts = useMemo(() => {
+    const byCategoryAndBrand = filterByCategoryAndBrand(
+      initialProducts,
+      selectedCategory,
+      selectedBrand
+    );
+    return filterByPriceRange(byCategoryAndBrand, 0, maxPrice);
+  }, [initialProducts, selectedCategory, selectedBrand, maxPrice]);
 
   const isDefaultView =
-    selectedCategory === "All" && selectedBrand === "All";
+    selectedCategory === "All" &&
+    selectedBrand === "All" &&
+    maxPrice === MAX_PRICE_SLIDER;
 
   const handleResetFilters = () => {
     setSelectedCategory("All");
