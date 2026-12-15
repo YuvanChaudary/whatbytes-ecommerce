@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { MAX_PRICE_SLIDER } from "@/data/products";
 import { Product } from "@/types/product";
+import { filterByCategoryAndBrand } from "@/utils/filters";
 import ProductGrid from "./ProductGrid";
 import Sidebar from "./Sidebar";
 
@@ -14,6 +15,14 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [maxPrice, setMaxPrice] = useState<number>(MAX_PRICE_SLIDER);
+
+  const filteredProducts = useMemo(
+    () => filterByCategoryAndBrand(initialProducts, selectedCategory, selectedBrand),
+    [initialProducts, selectedCategory, selectedBrand]
+  );
+
+  const isDefaultView =
+    selectedCategory === "All" && selectedBrand === "All";
 
   const handleResetFilters = () => {
     setSelectedCategory("All");
@@ -42,13 +51,13 @@ export default function Storefront({ initialProducts }: StorefrontProps) {
             Product Listing
           </h1>
           <p className="text-sm text-slate-500">
-            Showing {initialProducts.length} products
+            Showing {filteredProducts.length} of {initialProducts.length} products
           </p>
         </div>
 
         <ProductGrid
-          products={initialProducts}
-          allowFeaturedSpan={true}
+          products={filteredProducts}
+          allowFeaturedSpan={isDefaultView}
           onResetFilters={handleResetFilters}
         />
       </section>
